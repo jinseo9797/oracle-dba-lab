@@ -1,0 +1,22 @@
+# =====================================================================
+# 04. RMAN 전체 백업
+# 실행 위치: PowerShell
+#   docker exec -it oracle-free rman target /
+# 전제: 03_archivelog.sql 로 ARCHIVELOG 모드 전환 완료
+# =====================================================================
+
+# 1) 현재 RMAN 설정 확인
+SHOW ALL;
+
+# 2) 컨트롤 파일 자동 백업 켜기 (복구에 필요한 정보를 함께 보관)
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+
+# 3) 데이터베이스 전체 + 아카이브 로그 백업
+BACKUP DATABASE PLUS ARCHIVELOG;
+
+# 4) 백업 결과 확인: 백업 세트, 크기, 시간을 보고서에 기록
+LIST BACKUP SUMMARY;
+REPORT NEED BACKUP;
+
+# 5) 백업 파일이 실제로 복구에 쓸 수 있는지 검사 (복원은 하지 않음)
+RESTORE DATABASE VALIDATE;

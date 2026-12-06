@@ -1,0 +1,33 @@
+# =====================================================================
+# 06. PDB 특정 시점 복구 (PITR)
+# 실행 위치: PowerShell
+#   docker exec -it oracle-free rman target /
+# 준비: 05_pitr_scenario.sql 2단계에서 기록한 SCN 을 아래 <SCN> 자리에 넣습니다.
+# 주의: FREEPDB1 전체가 그 시점으로 되돌아갑니다. SCN 이후의 모든 변경이 사라집니다.
+# =====================================================================
+
+# 1) 복구 시작 시각 기록 (보고서용)
+SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') AS restore_start FROM dual;
+
+# 2) PDB 닫기
+ALTER PLUGGABLE DATABASE FREEPDB1 CLOSE IMMEDIATE;
+
+# 3) 백업에서 복원한 뒤, 아카이브 로그를 적용해 목표 SCN 까지 복구
+RUN {
+  SET UNTIL SCN <SCN>;
+  RESTORE PLUGGABLE DATABASE FREEPDB1;
+  RECOVER PLUGGABLE DATABASE FREEPDB1;
+}
+
+# 4) RESETLOGS 로 PDB 열기 (특정 시점 복구 후에는 반드시 필요)
+ALTER PLUGGABLE DATABASE FREEPDB1 OPEN RESETLOGS;
+
+# 5) 복구 종료 시각 기록
+SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') AS restore_end FROM dual;
+
+# 6) 복구 직후 새 기준 백업 (RESETLOGS 이후에는 새 백업이 기준이 됩니다)
+BACKUP PLUGGABLE DATABASE FREEPDB1;
+
+# LOCAL_UNDO_ENABLED 가 FALSE 이면 3) 의 RUN 블록 안에
+#   SET AUXILIARY DESTINATION '/opt/oracle/oradata/aux';
+# 를 추가해야 합니다. (컨테이너 안에 해당 폴더를 먼저 만듭니다)

@@ -1,0 +1,19 @@
+# 비밀 정보
+.env
+*.pem
+*.key
+credentials*
+
+# Oracle 산출물 (용량이 크거나 환경 정보가 담김)
+*.dmp
+*.log
+*.bkp
+*.arc
+*.dbf
+*.trc
+
+# OS·편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
