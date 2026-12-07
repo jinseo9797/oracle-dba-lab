@@ -8,9 +8,10 @@ Docker로 Oracle AI Database 26ai Free를 구성하고, 가상 항공 예약 데
 
 | 항목 | 실습 결과 |
 |---|---|
-| 환경 구성 | 진행 예정 |
-| RMAN 백업 | 진행 예정 |
-| 특정 시점 복구 (PITR) | 진행 예정 |
+| 환경 구성 | CDB·PDB 구조 확인, 테이블스페이스·사용자 분리, 데이터 31.2만 건 적재, 제약조건 위반 2건 거부 확인 |
+| RMAN 백업 | `BACKUP DATABASE PLUS ARCHIVELOG` 19초, `RESTORE DATABASE VALIDATE`로 백업 검사 |
+| 특정 시점 복구 (PITR) | 예약 테이블(30만 건) `DROP ... PURGE` 후 SCN 기준 PDB 복구, RESTORE·RECOVER 8초 |
+| 복구 검증 | 건수·운임 합계 장애 전과 일치, 고아 예약 0건, 제약조건 11개 모두 ENABLED |
 | Data Pump 이관 | 진행 예정 |
 | 인덱스 튜닝 | 진행 예정 |
 | 블로킹 대응 | 진행 예정 |
@@ -21,8 +22,8 @@ Docker로 Oracle AI Database 26ai Free를 구성하고, 가상 항공 예약 데
 
 | 보고서 | 주요 내용 | 상태 |
 |---|---|---|
-| [01. 환경 구성과 CDB·PDB 구조](docs/01_setup.md) | 컨테이너 DB 구조, 테이블스페이스, 사용자·권한 | 대기 |
-| [02. RMAN 백업과 특정 시점 복구](docs/02_rman_pitr.md) | ARCHIVELOG 전환, 전체 백업, 테이블 삭제 장애 복구 | 대기 |
+| [01. 환경 구성과 CDB·PDB 구조](docs/01_setup.md) | 컨테이너 DB 구조, 테이블스페이스, 사용자·권한 | 완료 |
+| [02. RMAN 백업과 특정 시점 복구](docs/02_rman_pitr.md) | ARCHIVELOG 전환, 전체 백업, 테이블 삭제 장애 복구 | 완료 |
 | [03. Data Pump 스키마 이관](docs/03_datapump.md) | expdp·impdp, 원본·사본 데이터 비교 | 대기 |
 | [04. 실행계획 분석과 블로킹 대응](docs/04_tuning_blocking.md) | DBMS_XPLAN 전후 비교, v$session 원인 세션 추적 | 대기 |
 
@@ -90,3 +91,4 @@ docker run -d --name oracle-free -p 127.0.0.1:1521:1521 `
 - 백업 파일이 DB와 같은 Docker 볼륨에 저장됩니다. 실제 운영에서는 백업을 다른 저장소에 보관해야 합니다.
 - Free 에디션에는 자원 제한이 있고 Data Guard 등 일부 기능이 없어, 이중화 실습은 포함하지 않았습니다.
 - AWR 등 별도 라이선스가 필요한 진단 기능은 사용하지 않았습니다.
+- 실습 스크립트 초안과 보고서 정리에 AI의 도움을 받았으며, 모든 명령은 직접 실행해 결과를 확인했습니다.
